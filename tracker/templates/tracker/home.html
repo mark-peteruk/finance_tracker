@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Finance Tracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="{% static 'tracker/style.css' %}">
+</head>
+
+<body>
+    <div class="container my-5">
+        <div class="sticky-top bg-white border-bottom shadow-sm py-2 mb-3">
+
+            <h1>Finance Tracker</h1>
+            <!-- Wrap dropdown + navigation together -->
+            <div class="d-flex align-items-center mb-4">
+                <!-- Filter Dropdown -->
+                <form method="get" class="d-flex align-items-center me-3">
+                    <label for="filter" class="me-2">View:</label>
+                    <select name="filter" id="filter" class="form-select me-2" onchange="this.form.submit()">
+                        <option value="daily" {% if filter_option == 'daily' %}selected{% endif %}>Daily</option>
+                        <option value="weekly" {% if filter_option == 'weekly' %}selected{% endif %}>Weekly</option>
+                        <option value="monthly" {% if filter_option == 'monthly' %}selected{% endif %}>Monthly</option>
+                        <option value="yearly" {% if filter_option == 'yearly' %}selected{% endif %}>Yearly</option>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-primary">Go</button></noscript>
+                </form>
+
+                <!-- Navigation -->
+                <div class="d-flex align-items-center">
+                    {% if prev_date %}
+                    <a href="?filter={{ filter_option }}&current_date={{ prev_date }}"
+                        class="btn btn-outline-primary me-2">&larr;</a>
+                    {% endif %}
+                    <span class="fw-bold">{{ date_label }}</span>
+                    {% if next_date %}
+                    <a href="?filter={{ filter_option }}&current_date={{ next_date }}"
+                        class="btn btn-outline-primary ms-2">&rarr;</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-white bg-success mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Income</h5>
+                            <p class="card-text">£{{ total_income }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-danger mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Expenses</h5>
+                            <p class="card-text">£{{ total_expenses }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-primary mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">Balance</h5>
+                            <p class="card-text">£{{ balance }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Income Table -->
+        <h3>Income</h3>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for income in incomes %}
+                <tr>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="income_id" value="{{ income.id }}">
+                        <td>{{ income.form.category }}</td>
+                        <td>{{ income.form.amount }}</td>
+                        <td>{{ income.form.date }}</td>
+                        <td>
+                            <button type="submit" class="btn btn-sm btn-success">Update</button>
+                            <button type="submit" name="delete" class="btn btn-sm btn-danger">Delete</button>
+                        </td>
+                    </form>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No income transactions for this period.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="mt-4 mb-4">
+            <a href="{% url 'add_income' %}" class="btn btn-primary me-2">Add Income</a>
+        </div>
+
+        <!-- Expense Table -->
+        <h3>Expenses</h3>
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                {% for expense in expenses %}
+                <tr class="{{ expense.row_class }}">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="expense_id" value="{{ expense.id }}">
+                        <td>{{ expense.form.category }}</td>
+                        <td>{{ expense.form.amount }}</td>
+                        <td>{{ expense.form.date }}</td>
+                        <td>
+                            <button type="submit" class="btn btn-sm btn-success">Update</button>
+                            <button type="submit" name="delete" class="btn btn-sm btn-danger">Delete</button>
+                        </td>
+                    </form>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4">No expense transactions for this period.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Add Buttons -->
+        <div class="mt-4">
+            <a href="{% url 'add_expense' %}" class="btn btn-secondary">Add Expense</a>
+        </div>
+
+    </div>
+    <!-- Add Buttons -->
+    <div class="mt-4 mb-5 text-center">
+        <a href="{% url 'spending' %}" class="btn btn-info">Spending Analysis</a> <!-- NEW -->
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
